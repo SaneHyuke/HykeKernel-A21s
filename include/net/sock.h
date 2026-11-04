@@ -2083,12 +2083,15 @@ static inline void __dst_negative_advice(struct sock *sk)
 	 */
 	android_dst_ops_negative_advice_new_t negative_advice;
 
-	struct dst_entry *dst = __sk_dst_get(sk);
+	struct dst_entry *dst;
 
+	rcu_read_lock();
+	dst = __sk_dst_get(sk);
 	if (dst && dst->ops->negative_advice) {
 		negative_advice = (android_dst_ops_negative_advice_new_t)dst->ops->negative_advice;
 		negative_advice(sk, dst);
 	}
+	rcu_read_unlock();
 }
 
 static inline void dst_negative_advice(struct sock *sk)
