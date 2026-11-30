@@ -1,0 +1,41 @@
+# HykeKernel A21s
+
+Kernel Linux 5.10.275 para o Samsung Galaxy A21s (SM-A217F/M), com SoC Exynos 850 (S5E3830), migrado para a base oficial `android12-5.10-lts`.
+
+## Estado
+
+O port está em desenvolvimento e ainda não foi validado em hardware. A árvore contém apenas os alvos de dispositivo A21s; DTS, defconfig, painéis e firmwares específicos de A12s/M12s foram removidos. A base Android 12 inclui earlycon UART0 e `ramoops` em `0xf1310000` com tamanho de `0x8000`.
+
+## Principais integrações
+
+- Device Trees A21s `a21s_eur_open_w00_r00`, `r01`, `r02`, `r03` e `r06`.
+- Defconfig `exynos850-a21snsxx_defconfig` e configuração DTBO `arch/arm64/configs/dtbo/a21s.cfg`.
+- Painéis TD4150, HX83104 e NT36575.
+- Touchscreen Himax HX83112A, Synaptics TD4150 e Novatek NT36675.
+- SensorHub Nacho, câmeras GM2/HI1336/GC02M1/4HA/SR846, PMIC S2MPB03 e drivers de carga S2MU106.
+- Firmwares A21s incorporados por `firmware/Makefile`, incluindo conversão de `.ihex` para `.bin`.
+
+## Compilação com GCC
+
+```bash
+make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- exynos850-a21snsxx_defconfig
+make -j$(nproc) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+```
+
+Para compilar apenas os Device Trees:
+
+```bash
+make -j$(nproc) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- dtbs
+```
+
+O arquivo `build.config.a21s` também define os alvos `Image`, `modules` e `dtbs` para o fluxo de build Android.
+
+## Créditos
+
+- Base comum Android 12 LTS e vendor Exynos 850.
+- Comunidade `samsungexynos850/atlas`, usada como referência de hardware e drivers A21s.
+- Samsung e comunidade Linux.
+
+## Aviso
+
+Use por sua conta e risco. Faça backup completo antes de instalar uma versão em desenvolvimento.
