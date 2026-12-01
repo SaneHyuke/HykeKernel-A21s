@@ -1,6 +1,6 @@
 # HykeKernel A21s
 
-Kernel Linux 5.10.275 para o Samsung Galaxy A21s (SM-A217F/M), com SoC Exynos 850 (S5E3830), migrado para a base oficial `android12-5.10-lts`.
+Kernel Linux 5.10.276-rc2 para o Samsung Galaxy A21s (SM-A217F/M), com SoC Exynos 850 (S5E3830), migrado para a base oficial `android12-5.10-lts`.
 
 ## Estado
 
@@ -16,6 +16,22 @@ O port está em desenvolvimento e ainda não foi validado em hardware. A árvore
 - Firmwares A21s incorporados por `firmware/Makefile`, incluindo conversão de `.ihex` para `.bin`.
 
 ## Compilação com GCC
+
+O script configura o defconfig A21s quando necessário e compila `Image`, módulos,
+Device Trees e `dtbo.img` quando habilitado pela configuração:
+
+```bash
+./build.sh
+JOBS=8 OUT_DIR=out-a21s ./build.sh
+./build.sh menuconfig
+./build.sh clean
+```
+
+O padrão usa o cross-compiler GCC AArch64 (`aarch64-linux-gnu-`). Para usar o
+Clang do diretório `toolchains/`, execute `TOOLCHAIN=clang ./build.sh`; na
+primeira execução, o script baixa a versão configurada pelo `CLANG_VERSION`.
+
+Também é possível compilar manualmente:
 
 ```bash
 make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- exynos850-a21snsxx_defconfig
