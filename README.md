@@ -12,6 +12,7 @@ O port está em desenvolvimento e ainda não foi validado em hardware. A árvore
 - Defconfig `exynos850-a21snsxx_defconfig` e configuração DTBO `arch/arm64/configs/dtbo/a21s.cfg`.
 - Painéis TD4150, HX83104 e NT36575.
 - Touchscreen Himax HX83112A, Synaptics TD4150 e Novatek NT36675.
+- Mali Bifrost r49p1 selecionado para o A21s; r38p1 desativado nessa configuração.
 - SensorHub Nacho, câmeras GM2/HI1336/GC02M1/4HA/SR846, PMIC S2MPB03 e drivers de carga S2MU106.
 - Firmwares A21s incorporados por `firmware/Makefile`, incluindo conversão de `.ihex` para `.bin`.
 

@@ -24,14 +24,14 @@ menuconfig MALI_DDK_VERSION
 choice
 	prompt "version Configuration"
 	depends on MALI_DDK_VERSION
-	default MALI_BIFROST_R38P1  if SOC_EXYNOS3830_ANDROID_VERSION_S
+	default MALI_BIFROST_R49P1  if SOC_EXYNOS3830_ANDROID_VERSION_S
 	default MALI_BIFROST_R38P1  if SOC_EXYNOS3830_ANDROID_VERSION_T
 	default MALI_BIFROST_R49P1  if SOC_EXYNOS3830_ANDROID_VERSION_V
 	help
 	  Select the gpu support version.
 
 config MALI_BIFROST_R38P1
-        depends on MALI_DDK_VERSION
+        depends on MALI_DDK_VERSION && !SOC_EXYNOS3830_ANDROID_VERSION_S
         bool "Bifrost r38p1 driver"
 
 config MALI_BIFROST_R49P1
