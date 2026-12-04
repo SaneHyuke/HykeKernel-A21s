@@ -46,6 +46,25 @@ make -j$(nproc) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- dtbs
 
 O arquivo `build.config.a21s` também define os alvos `Image`, `modules` e `dtbs` para o fluxo de build Android.
 
+## Backports pontuais do Linux 7.2
+
+A base permanece no Linux 5.10. As decisões abaixo refletem os arquivos presentes
+nesta árvore; não se deve adicionar suporte de hardware ou callbacks sem
+evidência específica do A21s.
+
+| Passo | Estado nesta árvore | Decisão |
+| --- | --- | --- |
+| Clock APM/I3C | O driver do SoC é `drivers/clk/samsung/clk-s5e3830.c`; `CLK_IGNORE_UNUSED` está definido no kernel. | Preservar os clocks APM/I3C identificados. Não há `clk-exynos850.c` nem tabela `cpu_pll_rates` para receber o sentinel PLL. |
+| PMU / suspend | `drivers/soc/samsung/exynos-pmu.c` não contém `syscore_ops`; o fluxo de suspend/resume e seus callbacks `syscore` estão em `drivers/soc/samsung/exynos-pm.c`. | Não adicionar um segundo callback de resume sem um defeito reproduzível. |
+| PMIC | `drivers/mfd/sec-core.c` não contém a mensagem `"DMA mask not set"`. | Nenhuma alteração necessária por esse motivo. |
+| ACPM / TMU | O código ACPM TMU existe em `drivers/thermal/samsung/exynos_acpm_tmu.c` e `exynos_tmu_v2.c`. Não foram encontrados nós TMU, zona térmica ou `acpm_tmu` nos DTS do A21s. O IPC ACPM tem timeout de resposta de 50 ms. | O driver não está ausente, mas a configuração da placa não foi localizada. Não inventar nós DTS, comandos ou parâmetros de sensor. |
+| UFS / DMA | Não há `drivers/ufs/host/` nesta árvore nem referências UFS nos DTS do A21s. | Não forçar uma máscara DMA sem driver, evidência de hardware e validação. |
+
+O sentinel PLL sugerido para `clk-exynos850.c` não foi aplicado porque esse
+arquivo e a tabela citada não existem nesta base. As mudanças de clock devem
+permanecer pontuais; os demais passos ficam sem alterações até haver necessidade
+e informações específicas suficientes para implementá-los e testá-los.
+
 ## Créditos
 
 - Base comum Android 12 LTS e vendor Exynos 850.
