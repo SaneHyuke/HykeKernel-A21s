@@ -12,14 +12,14 @@ O port está em desenvolvimento e ainda não foi validado em hardware. A árvore
 - Defconfig `exynos850-a21snsxx_defconfig` e configuração DTBO `arch/arm64/configs/dtbo/a21s.cfg`.
 - Painéis TD4150, HX83104 e NT36575.
 - Touchscreen Himax HX83112A, Synaptics TD4150 e Novatek NT36675.
-- Mali Bifrost r49p1 selecionado para o A21s; r38p1 desativado nessa configuração.
+- Mali Bifrost r38p1 selecionado para o A21s (Android S/vendor); r49p1 permanece disponível no Kconfig.
 - SensorHub Nacho, câmeras GM2/HI1336/GC02M1/4HA/SR846, PMIC S2MPB03 e drivers de carga S2MU106.
 - Firmwares A21s incorporados por `firmware/Makefile`, incluindo conversão de `.ihex` para `.bin`.
 
-## Compilação com GCC
+## Compilação
 
-O script configura o defconfig A21s quando necessário e compila `Image`, módulos,
-Device Trees e `dtbo.img` quando habilitado pela configuração:
+O script `build.sh` configura o defconfig A21s quando necessário e compila
+`Image`, módulos, Device Trees e `dtbo.img` (quando habilitado pela configuração):
 
 ```bash
 ./build.sh
@@ -28,9 +28,28 @@ JOBS=8 OUT_DIR=out-a21s ./build.sh
 ./build.sh clean
 ```
 
-O padrão usa o cross-compiler GCC AArch64 (`aarch64-linux-gnu-`). Para usar o
-Clang do diretório `toolchains/`, execute `TOOLCHAIN=clang ./build.sh`; na
-primeira execução, o script baixa a versão configurada pelo `CLANG_VERSION`.
+### GCC (padrão do script)
+
+```bash
+sudo apt install gcc-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev dwarves
+JOBS=8 OUT_DIR=out-a21s ./build.sh
+```
+
+### Clang (recomendado, compatível com `build.config.a21s`)
+
+O `build.config.a21s` define `CLANG_VERSION=clang-r450784e` e `LLVM=1`. Coloque o
+Clang em `toolchains/clang/host/linux-x86/<CLANG_VERSION>/bin/clang` (ou aponte
+`CLANG_DIR`):
+
+```bash
+mkdir -p toolchains/clang/host/linux-x86/clang-r450784e
+curl -L "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android-gs-bluejay-5.10-android13-qpr3/clang-r450784e.tar.gz" \
+  -o /tmp/clang-r450784e.tar.gz
+tar -xzf /tmp/clang-r450784e.tar.gz -C toolchains/clang/host/linux-x86/clang-r450784e
+rm -f /tmp/clang-r450784e.tar.gz
+
+TOOLCHAIN=clang CLANG_VERSION=clang-r450784e JOBS=8 OUT_DIR=out-a21s ./build.sh
+```
 
 Também é possível compilar manualmente:
 
@@ -46,6 +65,24 @@ make -j$(nproc) O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- dtbs
 ```
 
 O arquivo `build.config.a21s` também define os alvos `Image`, `modules` e `dtbs` para o fluxo de build Android.
+
+## Empacotamento para Odin (Samsung)
+
+O script `tools/pack_boot_odin.sh` gera um pacote `.tar.md5` para flash via Odin.
+
+Reempacotar um `boot.img` stock com o kernel compilado (requer `magiskboot`):
+
+```bash
+tools/pack_boot_odin.sh --stock-boot stock_boot.img --kernel out-a21s/arch/arm64/boot/Image --out out-a21s
+# gera: out-a21s/boot.img e out-a21s/boot.tar.md5
+```
+
+Empacotar um `boot.img` já pronto:
+
+```bash
+tools/pack_boot_odin.sh --boot-image boot.img --out out-a21s
+# gera: out-a21s/boot.tar.md5
+```
 
 ## Backports pontuais do Linux 7.2
 
