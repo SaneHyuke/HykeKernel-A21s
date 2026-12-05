@@ -153,5 +153,8 @@ x509.genkey
 # Clang's compilation database file
 /compile_commands.json
 
+# Local toolchains
+/toolchains/
+
 # Documentation toolchain
 sphinx_*/
